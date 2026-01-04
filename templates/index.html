@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Crop Prediction</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="cursor"></div>
+<div class="cursor-ring"></div>
+
+<div class="card" id="card">
+    <h1>🌾 AI Crop Prediction</h1>
+    <div class="subtitle">Next-Gen Smart Farming</div>
+
+    <form action="{{ url_for('predict') }}" method="post">
+        <div class="group"><input placeholder=" " name="Nitrogen" required><label>Nitrogen</label></div>
+        <div class="group"><input placeholder=" " name="Phosphorus" required><label>Phosphorus</label></div>
+        <div class="group"><input placeholder=" " name="Potassium" required><label>Potassium</label></div>
+        <div class="group"><input placeholder=" " name="Temperature" required><label>Temperature</label></div>
+        <div class="group"><input placeholder=" " name="Humidity" required><label>Humidity</label></div>
+        <div class="group"><input placeholder=" " name="ph" required><label>Soil pH</label></div>
+        <div class="group"><input placeholder=" " name="Rainfall" required><label>Rainfall</label></div>
+        <button type="submit">Predict Crop</button>
+    </form>
+
+    <div id="predi">{{ prediction_text }}</div>
+    <div class="crop-box" id="cropBox"></div>
+</div>
+
+<script>
+/* ---------- CURSOR ---------- */
+const cursor = document.querySelector(".cursor");
+const ring = document.querySelector(".cursor-ring");
+document.addEventListener("mousemove", e => {
+    cursor.style.left = ring.style.left = e.clientX + "px";
+    cursor.style.top  = ring.style.top  = e.clientY + "px";
+});
+
+
+/* ---------- EDGE SAFE HINDI AI VOICE ---------- */
+const predictionText = "{{ prediction_text }}";
+
+function speakHindiProperly(text){
+    const msg = new SpeechSynthesisUtterance(text);
+    const voices = speechSynthesis.getVoices();
+
+    const hindiVoice = voices.find(v =>
+        v.lang === "hi-IN" ||
+        v.name.toLowerCase().includes("hindi") ||
+        v.name.toLowerCase().includes("india")
+    );
+
+    if(hindiVoice) msg.voice = hindiVoice;
+
+    msg.lang = "hi-IN";
+    msg.rate = 0.85;
+    msg.pitch = 1;
+
+    speechSynthesis.cancel();
+    speechSynthesis.speak(msg);
+}
+
+if(predictionText){
+    const finalHindiSentence =
+        "Namaskar kisan mitra. Aapke khet ke liye sabse upyukt fasal hai " +
+        predictionText;
+
+    if(speechSynthesis.getVoices().length === 0){
+        speechSynthesis.onvoiceschanged = () => {
+            speakHindiProperly(finalHindiSentence);
+        };
+    } else {
+        speakHindiProperly(finalHindiSentence);
+    }
+}
+
+/* ---------- CROP IMAGE AUTO ---------- */
+const cropBox = document.getElementById("cropBox");
+if(predictionText.includes("Rice")){
+    cropBox.innerHTML = '<img src="{{ url_for("static", filename="images/rice.png") }}">';
+}
+else if(predictionText.includes("Wheat")){
+    cropBox.innerHTML = '<img src="{{ url_for("static", filename="images/wheat.png") }}">';
+}
+else if(predictionText.includes("Maize")){
+    cropBox.innerHTML = '<img src="{{ url_for("static", filename="images/maize.png") }}">';
+}
+</script>
+
+</body>
+</html>
